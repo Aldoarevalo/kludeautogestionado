@@ -289,13 +289,12 @@ function DesignerApp() {
         <label>
           <input type="file" hidden accept="application/json" disabled={editingStaticSchemas}
             onChange={(e)=> handleLoadTemplate(e, designer.current)} />
-          <Button variant="outlined" component="span" size="small" disabled={editingStaticSchemas}>Cargar PLANTILLA</Button>
+          <Button variant="outlined" component="span" size="small" sx={{ minWidth: 110 }} disabled={editingStaticSchemas}>Cargar PLANTILLA</Button>
         </label>
       ),
     },
     // {
     //   label: '',
-    //   content: (
     //     <Button variant="outlined" size="small" startIcon={<LibraryAddIcon />} onClick={() => {
     //       if (designer.current) {
     //         // pdfme Designer v0.7 no expone addPage(); lo hacemos manual
@@ -310,34 +309,23 @@ function DesignerApp() {
     {
       label: '',
       content: (
-        <Stack direction="row" spacing={1}>
-          <Button variant="contained" color="primary" size="small" onClick={()=> onSaveTemplate()} disabled={!empresaId || !tipoDocumentoId}>Guardar</Button>
-          <Button variant="outlined" size="small" id="reset-template"
-            disabled={editingStaticSchemas}
-            className={`px-2 py-1 border rounded hover:bg-gray-100 w-full ${editingStaticSchemas ? "opacity-50 cursor-not-allowed" : ""
-              }`}
-            onClick={onResetTemplate}>Reset</Button>
+        <Stack direction="row" spacing={0.5} sx={{ width: '100%' }}>
+          <Button variant="contained" color="primary" size="small" onClick={() => onSaveTemplate()} disabled={!empresaId || !tipoDocumentoId} sx={{ minWidth: 130 }}>Guardar</Button>
+          <Button variant="outlined" size="small" id="reset-template" disabled={editingStaticSchemas} onClick={onResetTemplate} sx={{ minWidth: 130 }}>Reset</Button>
         </Stack>
       ),
     },
     {
       label: "",
       content: (
-        <div className="flex gap-2">
-          <Button variant="outlined" size="small" disabled={editingStaticSchemas}
-            className={`px-2 py-1 border rounded hover:bg-gray-100 w-full ${editingStaticSchemas ? "opacity-50 cursor-not-allowed" : ""
-              }`}
-            onClick={onDownloadTemplate}>Descargar</Button>
-          <Button variant="contained" color="secondary" size="small" id="generate-pdf"
-            disabled={editingStaticSchemas}
-            className={`px-2 py-1 border rounded hover:bg-gray-100 w-full ${editingStaticSchemas ? "opacity-50 cursor-not-allowed" : ""
-              }`}
-            onClick={async ()=>{
+        <Stack direction="row" spacing={0.5} sx={{ width: '100%' }}>
+          <Button variant="outlined" size="small" disabled={editingStaticSchemas} onClick={onDownloadTemplate} sx={{ minWidth: 130 }}>Descargar</Button>
+          <Button variant="contained" color="secondary" size="small" id="generate-pdf" disabled={editingStaticSchemas} sx={{ minWidth: 130 }} onClick={async ()=>{
               const t0=performance.now();
               await generatePDF(designer.current);
               toast.info(`PDF listo en ${Math.round(performance.now()-t0)}ms`);
             }}>Generar PDF</Button>
-        </div>
+        </Stack>
       ),
     }
   ];
