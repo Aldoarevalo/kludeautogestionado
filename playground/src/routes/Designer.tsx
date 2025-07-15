@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { toast } from 'react-toastify';
 import { cloneDeep, Template, checkTemplate, Lang, isBlankPdf } from "@pdfme/common";
 import { Autocomplete, TextField, MenuItem, Button, Stack, CircularProgress, Box } from '@mui/material';
+import LibraryAddIcon from '@mui/icons-material/LibraryAdd';
 import { Designer } from "@pdfme/ui";
 import {
   getFontsData,
@@ -145,7 +146,7 @@ function DesignerApp() {
   const onSaveTemplate = async (template?: Template) => {
     if (designer.current) {
       
-      toast.success("Plantilla guardada en servidor");
+      // toast.success("Plantilla guardada en servidor");
     if (empresaId && tipoDocumentoId) {
       await savePlantillaDocumento(empresaId, tipoDocumentoId, template || designer.current.getTemplate(), descripcion || undefined);
       toast.success('Plantilla guardada');
@@ -213,7 +214,7 @@ function DesignerApp() {
 
   const navItems: NavItem[] = [
     {
-      label: 'Empresa',
+      label: '',
       content: (
         <Autocomplete<Empresa>
           disablePortal
@@ -234,7 +235,7 @@ function DesignerApp() {
       )
     },
     {
-      label: 'Tipo Doc',
+      label: '',
       content: (
         <TextField select size="small" label="Tipo"
           value={tipoDocumentoId}
@@ -252,7 +253,7 @@ function DesignerApp() {
       )
     },
     {
-      label: 'Plantilla',
+      label: '',
       content: (
         <Autocomplete<PlantillaRow>
           options={plantillas}
@@ -283,15 +284,29 @@ function DesignerApp() {
     //       onChange={onChangeBasePDF}
     //     />
     {
-      label: "Cargar Plantilla",
+      label: "",
       content: (
         <label>
           <input type="file" hidden accept="application/json" disabled={editingStaticSchemas}
             onChange={(e)=> handleLoadTemplate(e, designer.current)} />
-          <Button variant="outlined" component="span" size="small" disabled={editingStaticSchemas}>Cargar JSON</Button>
+          <Button variant="outlined" component="span" size="small" disabled={editingStaticSchemas}>Cargar PLANTILLA</Button>
         </label>
       ),
     },
+    // {
+    //   label: '',
+    //   content: (
+    //     <Button variant="outlined" size="small" startIcon={<LibraryAddIcon />} onClick={() => {
+    //       if (designer.current) {
+    //         // pdfme Designer v0.7 no expone addPage(); lo hacemos manual
+    //         const tmpl = cloneDeep(designer.current.getTemplate());
+    //         tmpl.schemas.push([]); // página en blanco (array vacío)
+    //         designer.current.updateTemplate(tmpl);
+    //         toast.info('Página Pie añadida; diseña aquí los totales y QR');
+    //       }
+    //     }}>Pie</Button>
+    //   )
+    // },
     {
       label: '',
       content: (
