@@ -20,73 +20,7 @@ function HelpModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }
         className="fixed inset-0 bg-gray-500/75 transition-opacity data-[closed]:opacity-0 data-[enter]:duration-300 data-[leave]:duration-200 data-[enter]:ease-out data-[leave]:ease-in"
       />
       <div className="fixed inset-0 z-10 w-screen overflow-y-auto">
-        <div className="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
-          <DialogPanel
-            transition
-            className="relative transform overflow-hidden rounded-lg bg-white px-4 pb-4 pt-5 text-left shadow-xl transition-all data-[closed]:translate-y-4 data-[closed]:opacity-0 data-[enter]:duration-300 data-[leave]:duration-200 data-[enter]:ease-out data-[leave]:ease-in sm:my-8 sm:w-full sm:max-w-lg sm:p-6 data-[closed]:sm:translate-y-0 data-[closed]:sm:scale-95"
-          >
-            <div>
-              <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-gray-100">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  strokeWidth={1.5}
-                  stroke="currentColor"
-                  className="w-6 h-6 text-gray-600"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 5.25h.008v.008H12v-.008Z"
-                  />
-                </svg>
-              </div>
-              <div className="mt-3 text-center sm:mt-5">
-                <DialogTitle as="h3" className="text-base font-semibold text-gray-900 mb-5">
-                  Need Help?
-                </DialogTitle>
-                <div className="mt-2 space-y-4">
-                  <button
-                    onClick={() =>
-                      window.open(
-                        'https://app.pdfme.com/contact?utm_source=playground&utm_content=need-help',
-                        '_blank'
-                      )
-                    }
-                    className="flex justify-center items-center w-full rounded-md bg-blue-500 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
-                  >
-                    Need technical help or consulting?
-                    {externalIcon}
-                  </button>
-                  <button
-                    onClick={() => window.open('https://discord.gg/xWPTJbmgNV', '_blank')}
-                    className="flex justify-center items-center w-full rounded-md bg-green-500 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-green-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-500"
-                  >
-                    Need help by community?
-                    {externalIcon}
-                  </button>
-                  <button
-                    onClick={() => window.open('https://github.com/pdfme/pdfme/issues', '_blank')}
-                    className="flex justify-center items-center w-full rounded-md bg-gray-500 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-gray-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-500"
-                  >
-                    Found bugs? Report them on our GitHub issues page.
-                    {externalIcon}
-                  </button>
-                </div>
-              </div>
-            </div>
-            <div className="mt-5 sm:mt-6">
-              <button
-                type="button"
-                onClick={onClose}
-                className="inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50"
-              >
-                Close
-              </button>
-            </div>
-          </DialogPanel>
-        </div>
+        <button onClick={onClose}>Close</button>
       </div>
     </Dialog>
   );
@@ -94,7 +28,7 @@ function HelpModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }
 
 export default function Navigation() {
   const [helpModalOpen, setHelpModalOpen] = useState(false);
-
+  const APP_VERSION = import.meta.env.VITE_APP_VERSION || 'dev';
   const navLinks = [];
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
@@ -109,8 +43,24 @@ export default function Navigation() {
     <div className="border-b border-gray-200 my-1 overflow-x-auto">
       <nav aria-label="Tabs" className="-mb-px flex items-center space-x-3 px-4">
         <span className="text-xs text-gray-500 select-none">
-          Version: {PDFME_VERSION}
+          Version: {APP_VERSION}
         </span>
+
+        {localStorage.getItem('token') && (
+          <div className="flex items-center space-x-2 ml-auto text-sm">
+            <span className="text-gray-600">{localStorage.getItem('username')}</span>
+            <button
+              onClick={() => {
+                localStorage.removeItem('token');
+                localStorage.removeItem('username');
+                window.location.href = '/login';
+              }}
+              className="text-red-600 hover:text-red-800 border border-red-300 rounded px-2 py-0.5"
+            >
+              Cerrar sesión
+            </button>
+          </div>
+        )}
 
         {navLinks.map((item) => (
           <NavLink id={item.id} key={item.to} to={item.to} end className={linkClass}>
