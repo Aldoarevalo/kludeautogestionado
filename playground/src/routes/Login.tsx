@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import '@fontsource/poppins/400.css';
 import '@fontsource/poppins/600.css';
+import { toast } from 'react-toastify';
 import { TextField, Button, Paper, Stack, Typography, Box } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 
@@ -25,10 +26,10 @@ export default function Login() {
         localStorage.setItem('username', username);
         navigate('/designer');
       } else {
-        alert('Credenciales inválidas');
+        toast.error('Credenciales inválidas');
       }
     } catch (err) {
-      alert('Error de red');
+      toast.error('Error de red');
     }
   };
 
