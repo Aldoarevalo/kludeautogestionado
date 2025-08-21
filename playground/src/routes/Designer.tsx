@@ -60,8 +60,6 @@ function DesignerApp() {
     })();
   }, []);
 
-  console.log(empresas);
-
   // actualizar lista de plantillas cuando cambian empresa o tipo
   useEffect(() => {
     if (empresaId && tipoDocumentoId) {
