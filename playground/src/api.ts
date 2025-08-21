@@ -36,6 +36,11 @@ export const getEmpresas = async (): Promise<Empresa[]> => {
   if (!res.ok) throw new Error('Error cargando empresas');
   return res.json();
 };
+export const getEmpresaId = async (empresaId: string): Promise<Empresa[]> => {
+  const res = await fetch(`${API_BASE}/empresa/${empresaId}`, { headers: authHeaders() });
+  if (!res.ok) throw new Error('Error obteniendo empresa');
+  return res.json();
+};
 export const getTiposDocumento = async (): Promise<TipoDocumento[]> => {
   const res = await fetch(`${API_BASE}/tipos-documento`, { headers: authHeaders() });
   if (!res.ok) throw new Error('Error cargando tipos documento');

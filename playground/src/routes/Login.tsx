@@ -21,9 +21,12 @@ export default function Login() {
         body: JSON.stringify({ username, password })
       });
       if (res.ok) {
-        const { token } = await res.json();
+        const { token, perfil, empresa_id, razon_social } = await res.json();
         localStorage.setItem('token', token);
         localStorage.setItem('username', username);
+        localStorage.setItem('perfil', perfil);
+        localStorage.setItem('empresa_id', empresa_id);
+        localStorage.setItem('razon_social', razon_social);
         navigate('/designer');
       } else {
         toast.error('Credenciales inválidas');

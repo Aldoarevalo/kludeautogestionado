@@ -3,7 +3,6 @@ import { useSearchParams } from "react-router-dom";
 import { toast } from 'react-toastify';
 import { cloneDeep, Template, checkTemplate, Lang, isBlankPdf } from "@pdfme/common";
 import { Autocomplete, TextField, MenuItem, Button, Stack, CircularProgress, Box } from '@mui/material';
-import LibraryAddIcon from '@mui/icons-material/LibraryAdd';
 import { Designer } from "@pdfme/ui";
 import {
   getFontsData,
@@ -13,13 +12,12 @@ import {
   handleLoadTemplate,
   generatePDF,
   downloadJsonFile,
-  translations,
 } from "../helper";
 import { getPlugins } from '../plugins';
 import { NavBar, NavItem } from "../components/NavBar";
-import ExternalButton from "../components/ExternalButton";
 import {
   getEmpresas,
+  getEmpresaId,
   getTiposDocumento,
   listPlantillas,
   getPlantillaDocumento,
@@ -44,14 +42,25 @@ function DesignerApp() {
   const [plantillas, setPlantillas] = useState<PlantillaRow[]>([]);
   const [plantillaSeleccionada, setPlantillaSeleccionada] = useState<string>('');
   const [descripcion, setDescripcion] = useState<string>('');
+  const perfil = localStorage.getItem('perfil');
+  const empresa_id = localStorage.getItem('empresa_id');
 
   // cargar listas al inicio
   useEffect(() => {
     (async () => {
-      setEmpresas(await getEmpresas());
+
+      if (perfil == 'admin') {
+        setEmpresas(await getEmpresas());
+      } else {
+        setEmpresas(await getEmpresaId(empresa_id || ''));
+        setEmpresaId(empresa_id || '');
+      }
+
       setTiposDocumento(await getTiposDocumento());
     })();
   }, []);
+
+  console.log(empresas);
 
   // actualizar lista de plantillas cuando cambian empresa o tipo
   useEffect(() => {
@@ -112,13 +121,13 @@ function DesignerApp() {
         plugins: getPlugins(),
       });
       designer.current.onSaveTemplate(onSaveTemplate);
-    setLoading(false);
+      setLoading(false);
 
     } catch (error) {
       console.error(error);
-    setLoading(false);
+      setLoading(false);
     }
-}
+  }
 
   const onChangeBasePDF = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files?.[0]) {
@@ -145,12 +154,12 @@ function DesignerApp() {
 
   const onSaveTemplate = async (template?: Template) => {
     if (designer.current) {
-      
+
       // toast.success("Plantilla guardada en servidor");
-    if (empresaId && tipoDocumentoId) {
-      await savePlantillaDocumento(empresaId, tipoDocumentoId, template || designer.current.getTemplate(), descripcion || undefined);
-      toast.success('Plantilla guardada');
-    }
+      if (empresaId && tipoDocumentoId) {
+        await savePlantillaDocumento(empresaId, tipoDocumentoId, template || designer.current.getTemplate(), descripcion || undefined);
+        toast.success('Plantilla guardada');
+      }
     }
   };
 
@@ -169,7 +178,7 @@ function DesignerApp() {
       if (!isBlankPdf(currentTemplate.basePdf)) {
         toast.error(<div>
           <p>La plantilla actual no puede editar el esquema estático.</p>
-          
+
         </div>);
         return;
       }
@@ -213,33 +222,33 @@ function DesignerApp() {
   }, [plantillaSeleccionada]);
 
   const navItems: NavItem[] = [
-    {
+    ...(perfil === 'admin' ? [{
       label: '',
       content: (
         <Autocomplete<Empresa>
           disablePortal
           options={empresas}
-          getOptionLabel={(o: Empresa)=> o.razon_social}
+          getOptionLabel={(o: Empresa) => o.razon_social}
           sx={{ width: 250 }}
           size="small"
-          value={empresas.find(e=>e.id===empresaId) || null}
-          onChange={(_e, val)=>{
+          value={empresas.find(e => e.id === empresaId) || null}
+          onChange={(_e, val) => {
             const newId = val?.id || '';
             if (newId !== empresaId) {
               setEmpresaId(newId);
               setPlantillaSeleccionada('');
             }
           }}
-          renderInput={(params: any)=> <TextField {...params} label="Empresa" />}
+          renderInput={(params: any) => <TextField {...params} label="Empresa" />}
         />
-      )
-    },
+      ),
+    }] : []),
     {
       label: '',
       content: (
         <TextField select size="small" label="Tipo"
           value={tipoDocumentoId}
-          onChange={e=> {
+          onChange={e => {
             const v = e.target.value;
             if (v !== tipoDocumentoId) {
               setTipoDocumentoId(v);
@@ -248,7 +257,7 @@ function DesignerApp() {
           }}
           sx={{ minWidth: 200 }}>
           <MenuItem value=""><em>Seleccione tipo</em></MenuItem>
-          {tiposDocumento.map(td=> <MenuItem key={td.id} value={td.id}>{td.descripcion}</MenuItem>) }
+          {tiposDocumento.map(td => <MenuItem key={td.id} value={td.id}>{td.descripcion}</MenuItem>)}
         </TextField>
       )
     },
@@ -257,18 +266,18 @@ function DesignerApp() {
       content: (
         <Autocomplete<PlantillaRow>
           options={plantillas}
-          getOptionLabel={(p)=> p.descripcion || 'Plantilla'}
+          getOptionLabel={(p) => p.descripcion || 'Plantilla'}
           size="small"
           sx={{ minWidth: 200 }}
-          value={plantillas.find(p=>p.id===plantillaSeleccionada) || null}
-          onChange={(_e, val)=>{
+          value={plantillas.find(p => p.id === plantillaSeleccionada) || null}
+          onChange={(_e, val) => {
             const newId = val?.id || '';
             if (newId !== plantillaSeleccionada) {
               setPlantillaSeleccionada(newId);
               setDescripcion(val?.descripcion || '');
             }
           }}
-          renderInput={(params)=> <TextField {...params} label="Plantilla" />}
+          renderInput={(params) => <TextField {...params} label="Plantilla" />}
         />
       )
     },
@@ -288,7 +297,7 @@ function DesignerApp() {
       content: (
         <label>
           <input type="file" hidden accept="application/json" disabled={editingStaticSchemas}
-            onChange={(e)=> handleLoadTemplate(e, designer.current)} />
+            onChange={(e) => handleLoadTemplate(e, designer.current)} />
           <Button variant="outlined" component="span" size="small" sx={{ minWidth: 110 }} disabled={editingStaticSchemas}>Cargar PLANTILLA</Button>
         </label>
       ),
@@ -320,11 +329,11 @@ function DesignerApp() {
       content: (
         <Stack direction="row" spacing={0.5} sx={{ width: '100%' }}>
           <Button variant="outlined" size="small" disabled={editingStaticSchemas} onClick={onDownloadTemplate} sx={{ minWidth: 130 }}>Descargar</Button>
-          <Button variant="contained" color="secondary" size="small" id="generate-pdf" disabled={editingStaticSchemas} sx={{ minWidth: 130 }} onClick={async ()=>{
-              const t0=performance.now();
-              await generatePDF(designer.current);
-              toast.info(`PDF listo en ${Math.round(performance.now()-t0)}ms`);
-            }}>Generar PDF</Button>
+          <Button variant="contained" color="secondary" size="small" id="generate-pdf" disabled={editingStaticSchemas} sx={{ minWidth: 130 }} onClick={async () => {
+            const t0 = performance.now();
+            await generatePDF(designer.current);
+            toast.info(`PDF listo en ${Math.round(performance.now() - t0)}ms`);
+          }}>Generar PDF</Button>
         </Stack>
       ),
     }
@@ -341,7 +350,7 @@ function DesignerApp() {
         )}
         <div ref={designerRef} className="flex-1 w-full" />
       </Box>
-      
+
     </>
   );
 }

@@ -49,6 +49,7 @@ export default function Navigation() {
         {localStorage.getItem('token') && (
           <div className="flex items-center space-x-2 ml-auto text-sm">
             <span className="text-gray-600">{localStorage.getItem('username')}</span>
+            <span className="text-gray-400">| {localStorage.getItem('razon_social')}</span>
             <button
               onClick={() => {
                 localStorage.removeItem('token');
