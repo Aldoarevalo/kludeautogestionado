@@ -6,21 +6,19 @@ pipeline {
     }
 
     environment {
-        PROJECT_ID = 'devops-404418'
-        REGISTRY = 'us-east1-docker.pkg.dev'
-        REPOSITORY = 'c100-docker-hub'
-        IMAGE_NAME = 'msv-kude-autogestion-front' 
-        IMAGE_TAG = "${env.GIT_COMMIT.take(7)}"
-        FULL_IMAGE_NAME = "${REGISTRY}/${PROJECT_ID}/${REPOSITORY}/${IMAGE_NAME}:${IMAGE_TAG}"
+        PROD_PROJECT_ID = 'futura15-prod'
+        PROD_REGISTRY = 'us-east1-docker.pkg.dev'
+        PROD_REPOSITORY = 'c100-docker-hub'
+        PROD_IMAGE_NAME = 'prod-msv-kude-autogestion-frontend'
     }
 
     stages {
         stage('Check Branch') {
             steps {
                 script {
-                    if (env.GIT_BRANCH != 'origin/develop') {
+                    if (env.GIT_BRANCH != 'origin/produccion') {
                         currentBuild.result = 'ABORTED'
-                        error('Stopping early: this build is not on the develop branch')
+                        error('Stopping early: this build is not on the produccion branch')
                     }
                 }
             }
@@ -35,19 +33,32 @@ pipeline {
         stage('Build Docker Image') {
             steps {
                 script {
-                    sh "docker build -t ${FULL_IMAGE_NAME} ."
+                    // Get the short commit hash after checkout
+                    def imageTag = sh(script: "git rev-parse --short HEAD", returnStdout: true).trim()
+
+                    // Also build the production image for consistency
+                    def prodFullImageName = "${PROD_REGISTRY}/${PROD_PROJECT_ID}/${PROD_REPOSITORY}/${PROD_IMAGE_NAME}:${imageTag}"
+                    echo "Building Docker image for prod: ${prodFullImageName}"
+                    sh "docker build -t ${prodFullImageName} ."
                 }
             }
         }
 
         stage('Push to Artifact Registry') {
             steps {
-                withCredentials([file(credentialsId: 'gcr-credentials', variable: 'GCR_KEY')]) {
-                    sh '''
-                        gcloud auth activate-service-account --key-file="$GCR_KEY"
-                        gcloud auth configure-docker ${REGISTRY} --quiet
-                        docker push ${FULL_IMAGE_NAME}
-                    '''
+                script {
+                    // Push to the production registry
+                    withCredentials([file(credentialsId: 'jenkins', variable: 'GCR_KEY')]) {
+                        def imageTag = sh(script: "git rev-parse --short HEAD", returnStdout: true).trim()
+                        def prodFullImageName = "${PROD_REGISTRY}/${PROD_PROJECT_ID}/${PROD_REPOSITORY}/${PROD_IMAGE_NAME}:${imageTag}"
+                        echo "Pushing Docker image for prod: ${prodFullImageName}"
+
+                        sh """
+                            gcloud auth activate-service-account --key-file="$GCR_KEY"
+                            gcloud auth configure-docker ${PROD_REGISTRY} --quiet
+                            docker push ${prodFullImageName}
+                        """
+                    }
                 }
             }
         }
@@ -55,13 +66,18 @@ pipeline {
 
     post {
         always {
-            sh "docker rmi ${FULL_IMAGE_NAME} || true"
+            script {
+                def imageTag = sh(script: "git rev-parse --short HEAD", returnStdout: true).trim()
+                def prodFullImageName = "${PROD_REGISTRY}/${PROD_PROJECT_ID}/${PROD_REPOSITORY}/${PROD_IMAGE_NAME}:${imageTag}"
+
+                sh "docker rmi ${prodFullImageName} || true"
+            }
         }
         success {
-            echo 'Pipeline ejecutado con éxito!'
+            echo 'Pipeline executed successfully!'
         }
         failure {
-            echo 'El pipeline ha fallado.'
+            echo 'The pipeline has failed.'
         }
     }
 }
